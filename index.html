@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kiberqalqon</title>
+<meta name="claude:search" content="Internet xavfsizligi bo'yicha maslahat beruvchi sun'iy intellekt chatboti. Foydalanuvchi parollar, fishing, firibgar SMS, ijtimoiy tarmoqlar, Wi-Fi va bolalar xavfsizligi haqida savol beradi, bot o'zbek tilida qadam-baqadam maslahat beradi. Qorong'i kiber uslubdagi sahifada parol kuchini va shubhali havolani tekshiruvchi vositalar hamda viktorina bor.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Mavzu: internet xavfsizligi. Qorong'i "kiber" fon, himoya = moviy-firuza, xavfsiz = yalpiz, xavf = qizg'ish.
+   Asosiy rasm: chat oynasi + qalqon belgisi. Ikkala mavzu rejimida ham bir xil tungi palitra. */
+:root{color-scheme:dark;--bg:#060b16;--bg2:#0a1324;--panel:#0e1a30;--line:#1c2d4b;--ink:#e8f0ff;--mute:#93a4c3;
+--cy:#38e1ff;--mint:#3ef0a6;--red:#ff5d7a;--amb:#ffc857;--me:#1b6dff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;
+background-image:radial-gradient(900px 500px at 85% -10%,rgb(56 225 255/.16),transparent 60%),radial-gradient(700px 500px at -10% 30%,rgb(27 109 255/.14),transparent 60%),linear-gradient(rgb(56 225 255/.05) 1px,transparent 1px),linear-gradient(90deg,rgb(56 225 255/.05) 1px,transparent 1px);
+background-size:auto,auto,44px 44px,44px 44px}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--cy);outline-offset:2px}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.05;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(3vw,16px)}
+header{display:flex;align-items:center;gap:16px;padding:26px 0 18px}
+.logo{flex:none;width:58px;height:58px;filter:drop-shadow(0 0 18px rgb(56 225 255/.5))}
+h1{font-size:clamp(32px,4.8vw,50px);font-weight:700}
+h1 span{color:var(--cy)}
+header p{margin:6px 0 0;color:var(--mute);max-width:64ch}
+main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(320px,1fr);gap:22px;align-items:start;padding-bottom:28px}
+/* chat */
+.chat{background:linear-gradient(180deg,rgb(14 26 48/.92),rgb(10 19 36/.96));border:1px solid var(--line);border-radius:24px;display:flex;flex-direction:column;height:min(80vh,780px);min-height:540px;overflow:hidden;box-shadow:0 0 0 1px rgb(56 225 255/.06),0 30px 80px rgb(0 0 0/.5)}
+.top{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line);background:rgb(56 225 255/.05)}
+.top svg{flex:none}
+.top b{display:block;font:700 18px/1.2 "Space Grotesk",sans-serif}.top small{color:var(--mute)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--mint);margin-right:6px;box-shadow:0 0 10px var(--mint)}
+.dot.off{background:var(--amb);box-shadow:0 0 10px var(--amb)}
+.log{flex:1;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:12px}
+.m{max-width:88%;padding:11px 15px;border-radius:18px;animation:in .25s ease;overflow-wrap:anywhere}
+.m p{margin:0 0 6px}.m p:last-child{margin:0}.m ul,.m ol{margin:4px 0 6px;padding-left:22px}.m li{margin:2px 0}
+.b{background:#13223e;border:1px solid var(--line);border-top-left-radius:6px;align-self:flex-start}
+.b b{color:#fff}
+.u{background:var(--me);color:#fff;border-top-right-radius:6px;align-self:flex-end;white-space:pre-line}
+.m h3{font-size:19px;color:var(--cy);margin-bottom:6px}
+.tip{margin-top:8px;padding:8px 11px;border-left:3px solid var(--mint);background:rgb(62 240 166/.08);border-radius:8px}
+.thinking{color:var(--mute);font-style:italic}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+.quick{display:flex;gap:8px;padding:10px 16px 0;overflow-x:auto;scrollbar-width:none}.quick::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid rgb(56 225 255/.45);background:rgb(56 225 255/.06);border-radius:999px;padding:8px 14px;min-height:42px;font-size:14px;font-weight:600}
+.chip:hover{background:var(--cy);color:#04121c}
+form{display:flex;gap:8px;padding:12px 16px 14px}
+input,textarea{font-size:16px;padding:12px 16px;border-radius:14px;border:1px solid var(--line);background:var(--bg2)}
+#q{flex:1;border-radius:999px;padding:12px 18px}
+.send{background:var(--cy);color:#04121c;border:0;border-radius:999px;padding:0 22px;min-height:48px;font-weight:700}
+.send:disabled{opacity:.5}
+.mode{font-size:13px;color:var(--mute);text-align:center;padding:0 16px 12px;margin:0}
+/* side */
+aside{display:grid;gap:16px}
+.card{background:rgb(14 26 48/.85);border:1px solid var(--line);border-radius:22px;padding:18px}
+.card h2{font-size:21px;margin-bottom:4px}
+.card>p{margin:0 0 12px;color:var(--mute);font-size:14px}
+.topics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tp{display:flex;align-items:center;gap:10px;text-align:left;background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:11px 12px;min-height:56px;font-weight:600;font-size:14px;transition:border-color .2s,transform .2s}
+.tp:hover{border-color:var(--cy);transform:translateY(-2px)}
+.tp:last-child:nth-child(odd){grid-column:1/-1}
+.tp svg{flex:none;width:30px;height:30px}
+.tabs{display:flex;gap:6px;margin-bottom:12px}
+.tab{flex:1;border:1px solid var(--line);background:transparent;border-radius:12px;min-height:44px;font-weight:600;font-size:14px}
+.tab[aria-selected=true]{background:var(--cy);color:#04121c;border-color:var(--cy)}
+.pane[hidden]{display:none}
+.pane input,.pane textarea{width:100%}
+.pane textarea{min-height:84px;resize:vertical}
+.meter{height:10px;border-radius:99px;background:var(--bg2);margin:12px 0 8px;overflow:hidden}
+.meter i{display:block;height:100%;width:0;border-radius:99px;transition:width .3s,background .3s}
+.res{font-size:14px}.res ul{margin:6px 0 0;padding-left:20px;color:var(--mute)}
+.res .v{font-weight:700;font-size:16px}
+.small{font-size:13px;color:var(--mute);margin:8px 0 0}
+.btn{margin-top:10px;width:100%;background:transparent;border:1px solid var(--cy);color:var(--cy);border-radius:12px;min-height:44px;font-weight:700}
+.btn:hover{background:var(--cy);color:#04121c}
+/* rules band */
+.band{border-top:1px solid var(--line);background:rgb(10 19 36/.9);padding:30px 0 40px}
+.band h2{font-size:clamp(24px,3vw,32px);margin-bottom:16px}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;list-style:none;margin:0;padding:0}
+.rules li{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px}
+.rules b{display:block;font:700 17px/1.2 "Space Grotesk",sans-serif;margin-bottom:6px;color:var(--mint)}
+.rules span{color:var(--mute);font-size:14px}
+footer{color:var(--mute);font-size:13px;padding:16px 0 28px}
+@media(max-width:940px){main{grid-template-columns:minmax(0,1fr)}.chat{height:76vh}}
+@media(max-width:600px){header{align-items:flex-start}.logo{width:46px;height:46px}.send{padding:0 16px}.m{max-width:94%}}
+@media(prefers-reduced-motion:reduce){.m{animation:none}.tp,.meter i{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#38e1ff"/><stop offset="1" stop-color="#1b6dff"/></linearGradient></defs><path d="M32 4 56 13v17c0 15-10 25-24 30C18 55 8 45 8 30V13z" fill="url(#sg)"/><path d="M32 10 50 17v13c0 11-7 19-18 23-11-4-18-12-18-23V17z" fill="#060b16" opacity=".55"/><rect x="22" y="29" width="20" height="15" rx="3" fill="#e8f0ff"/><path d="M26 29v-4a6 6 0 0 1 12 0v4" fill="none" stroke="#e8f0ff" stroke-width="3"/><circle cx="32" cy="36" r="2.4" fill="#060b16"/></svg>
+  <div><h1>Kiber<span>qalqon</span></h1><p>Internet xavfsizligi bo'yicha shaxsiy maslahatchingiz. Parollar, firibgar SMS, soxta saytlar yoki buzilgan akkaunt haqida istalgan savolni bering.</p></div>
+</header>
+<main>
+  <section class="chat" aria-label="Chatbot">
+    <div class="top">
+      <svg width="40" height="40" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4 56 13v17c0 15-10 25-24 30C18 55 8 45 8 30V13z" fill="#38e1ff"/><path d="m21 32 8 8 15-16" fill="none" stroke="#060b16" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div><b>Kiberqalqon maslahatchi</b><small><span class="dot off" id="dot"></span><span id="st">Ulanmoqda…</span></small></div>
+    </div>
+    <div class="log" id="log" aria-live="polite"></div>
+    <div class="quick" id="quick"></div>
+    <form id="f"><input id="q" autocomplete="off" maxlength="500" placeholder="Masalan: Telegram akkauntimni qanday himoyalayman?" aria-label="Savolingiz"><button class="send" id="sb">Yuborish</button></form>
+    <p class="mode" id="mode"></p>
+  </section>
+
+  <aside>
+    <div class="card">
+      <h2>Mavzular</h2>
+      <p>Bittasini bosing, maslahatchi tushuntirib beradi.</p>
+      <div class="topics" id="topics"></div>
+    </div>
+    <div class="card">
+      <h2>Tezkor tekshiruv</h2>
+      <p>Tekshiruv faqat sizning qurilmangizda bajariladi, hech qayerga yuborilmaydi.</p>
+      <div class="tabs" role="tablist">
+        <button class="tab" role="tab" aria-selected="true" aria-controls="p1" id="t1" type="button">Parol kuchi</button>
+        <button class="tab" role="tab" aria-selected="false" aria-controls="p2" id="t2" type="button">Havola yoki SMS</button>
+      </div>
+      <div class="pane" id="p1" role="tabpanel">
+        <input id="pw" type="password" autocomplete="off" placeholder="Sinov uchun parol yozing (haqiqiysini emas)" aria-label="Sinov paroli">
+        <div class="meter"><i id="bar"></i></div>
+        <div class="res" id="pwr"><span class="small">Parol yozilgach, uning kuchi shu yerda ko'rinadi.</span></div>
+      </div>
+      <div class="pane" id="p2" role="tabpanel" hidden>
+        <textarea id="lk" placeholder="Shubhali havola yoki SMS matnini shu yerga qo'ying" aria-label="Havola yoki SMS matni"></textarea>
+        <div class="res" id="lkr"></div>
+        <button class="btn" id="lkb" type="button">Maslahatchidan so'rash</button>
+      </div>
+    </div>
+  </aside>
+</main>
+</div>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Har kuni eslab yurish kerak bo'lgan 5 qoida</h2>
+    <ul class="rules" id="rules"></ul>
+  </div>
+</section>
+<footer class="wrap">Kiberqalqon — internet xavfsizligi bo'yicha maslahat beruvchi chatbot. Muallif: Vafoqulova Shahnozabonu. Sun'iy intellekt ba'zan xato qilishi mumkin; pul bilan bog'liq holatda darhol bankingizga murojaat qiling.</footer>
+
+<script>
+{
+/* ============ 1. Bilimlar bazasi (sun'iy intellekt ulanmasa ham javob beradi) ============ */
+const ICON={
+lock:'<rect x="6" y="14" width="20" height="14" rx="3" fill="#38e1ff"/><path d="M10 14v-4a6 6 0 0 1 12 0v4" fill="none" stroke="#38e1ff" stroke-width="3"/>',
+hook:'<path d="M18 3v15a6 6 0 1 1-12 0" fill="none" stroke="#ff5d7a" stroke-width="3" stroke-linecap="round"/><path d="M6 18l-3-3" stroke="#ff5d7a" stroke-width="3" stroke-linecap="round"/><circle cx="18" cy="4" r="2.5" fill="#ffc857"/>',
+sms:'<rect x="3" y="5" width="26" height="18" rx="4" fill="#ffc857"/><path d="M9 23v5l6-5" fill="#ffc857"/><path d="M16 9v7M16 19v.5" stroke="#060b16" stroke-width="3" stroke-linecap="round"/>',
+key:'<circle cx="10" cy="16" r="6" fill="none" stroke="#3ef0a6" stroke-width="3"/><path d="M16 16h13M24 16v5M28 16v4" stroke="#3ef0a6" stroke-width="3" stroke-linecap="round"/>',
+wifi:'<path d="M3 12a19 19 0 0 1 26 0M8 17a12 12 0 0 1 16 0M12.5 22a5 5 0 0 1 7 0" fill="none" stroke="#38e1ff" stroke-width="3" stroke-linecap="round"/><circle cx="16" cy="26" r="2" fill="#38e1ff"/>',
+user:'<circle cx="16" cy="11" r="6" fill="#8fb2ff"/><path d="M4 29a12 12 0 0 1 24 0z" fill="#8fb2ff"/>',
+kid:'<circle cx="16" cy="10" r="6" fill="#3ef0a6"/><path d="M7 29c0-6 4-10 9-10s9 4 9 10z" fill="#3ef0a6"/><path d="M26 4l2 3 3 .5-2 2 .5 3-3-1.5-3 1.5.5-3-2-2 3-.5z" fill="#ffc857"/>',
+bug:'<ellipse cx="16" cy="18" rx="7" ry="9" fill="#ff5d7a"/><circle cx="16" cy="8" r="4" fill="#ff5d7a"/><path d="M9 14H3M9 20H3M23 14h6M23 20h6M16 10v17" stroke="#ff5d7a" stroke-width="2.4" stroke-linecap="round"/>',
+alarm:'<path d="M16 3 30 28H2z" fill="#ff5d7a"/><path d="M16 12v7M16 23v.5" stroke="#060b16" stroke-width="3" stroke-linecap="round"/>'};
+const T=[
+{n:"Kuchli parol",i:"lock",q:"Kuchli parolni qanday tuzaman?",k:["parol","password","pin"],
+a:"**Kuchli parol** — eng oddiy, lekin eng muhim himoya.\n- Kamida **12 belgi**: katta va kichik harf, raqam va belgi (!, ?, #).\n- Ism, tug'ilgan sana, telefon raqami, \"123456\" yoki \"qwerty\" ishlatmang.\n- Eng qulayi — **parol-ibora**: masalan, uch-to'rt tasodifiy so'zni birlashtiring.\n- Har bir sayt uchun **alohida parol** qo'ying, eslab qolish uchun parol menejeridan foydalaning.",
+t:"Parolni hech kimga, hatto \"bank xodimi\" yoki \"admin\"ga ham aytmang."},
+{n:"Fishing (soxta saytlar)",i:"hook",q:"Fishing nima va undan qanday saqlanaman?",k:["fishing","phishing","soxta sayt","qalbaki"],
+a:"**Fishing** — parolingiz yoki karta ma'lumotingizni o'g'irlash uchun yasalgan soxta sayt yoki xabar.\n- Manzilni diqqat bilan o'qing: harf almashtirilgan bo'lishi mumkin (masalan, \"paypa1\", \"te1egram\").\n- \"Yutuq oldingiz\", \"akkauntingiz bloklanadi\" kabi shoshiltiruvchi xabarlarga ishonmang.\n- Havolani bosmasdan, saytni o'zingiz qo'lda yozib oching.\n- Karta ma'lumotini faqat ishonchli rasmiy ilovada kiriting.",
+t:"Shubha bo'lsa — bosmang, kiritmang, tekshiring."},
+{n:"Firibgar SMS va qo'ng'iroq",i:"sms",q:"Firibgar SMS va qo'ng'iroqlarni qanday tanib olaman?",k:["sms","kod","qo'ng'iroq","qongiroq","firibgar","aldash","bank xodim"],
+a:"Firibgarlar ko'pincha **bank xodimi**, kuryer yoki qarindosh nomidan yozadi.\n- **SMS kodni hech kimga aytmang** — haqiqiy bank uni hech qachon so'ramaydi.\n- \"Kartangiz bloklandi, kodni ayting\" — bu firibgarlik belgisi.\n- \"Yaqiningiz baxtsiz hodisaga uchradi, pul yuboring\" desa, avval o'sha odamning o'ziga qo'ng'iroq qiling.\n- Shubhali qo'ng'iroqni uzing va bankning rasmiy raqamiga o'zingiz qo'ng'iroq qiling.",
+t:"Pul yechilib ketsa: darhol bankka qo'ng'iroq qilib kartani bloklang va 102 ga murojaat qiling."},
+{n:"Ikki bosqichli himoya",i:"key",q:"Ikki bosqichli himoya nima va uni qanday yoqaman?",k:["ikki bosqich","2fa","ikki faktor","tasdiq"],
+a:"**Ikki bosqichli himoya** — paroldan tashqari ikkinchi qulf. Parolingizni bilib olishsa ham, ular kira olmaydi.\n- **Telegram:** Sozlamalar → Maxfiylik va xavfsizlik → Ikki bosqichli tasdiqlash → qo'shimcha parol qo'ying.\n- **Google:** myaccount.google.com → Xavfsizlik → Ikki bosqichli tasdiqlash.\n- **Instagram:** Sozlamalar → Akkauntlar markazi → Parol va xavfsizlik → Ikki bosqichli autentifikatsiya.",
+t:"Zaxira kodlarni yozib, xavfsiz joyda saqlang."},
+{n:"Ijtimoiy tarmoqlar",i:"user",q:"Ijtimoiy tarmoqlarda o'zimni qanday himoya qilaman?",k:["ijtimoiy","instagram","telegram","facebook","tiktok","profil","akkaunt"],
+a:"Ijtimoiy tarmoqda yozgan narsangiz **abadiy qolishi** mumkin.\n- Uy manzili, telefon raqami, hujjat va chipta rasmlarini joylamang.\n- Profilni **yopiq** qiling, notanishlarning do'stlik so'rovini qabul qilmang.\n- \"Ovoz bering\", \"sovg'a oling\" degan havolalar orqali kirmang — akkaunt o'g'irlanadi.\n- Begona qurilmada kirsangiz, chiqib ketishni unutmang.",
+t:"Joylashuvni (geolokatsiya) faqat kerak bo'lganda yoqing."},
+{n:"Ommaviy Wi-Fi",i:"wifi",q:"Ommaviy Wi-Fi'dan foydalanish xavflimi?",k:["wi-fi","wifi","vayfay","internet tarmoq","kafe"],
+a:"Kafe, aeroport yoki bekatdagi **ochiq Wi-Fi** orqali ma'lumotlaringizni ko'rib olish oson.\n- Ochiq Wi-Fi'da bank ilovasiga va muhim akkauntlarga kirmang.\n- Faqat **https://** bilan boshlanadigan saytlardan foydalaning.\n- Telefoningizda \"tarmoqqa avtomatik ulanish\"ni o'chiring.\n- Uy Wi-Fi'ga kuchli parol qo'ying va routerning standart parolini almashtiring.",
+t:"Muhim ishlar uchun mobil internet ochiq Wi-Fi'dan xavfsizroq."},
+{n:"Bolalar xavfsizligi",i:"kid",q:"Bolalarni internetda qanday himoya qilish mumkin?",k:["bola","farzand","o'quvchi","ota-ona","yosh"],
+a:"Bolalar uchun eng yaxshi himoya — **ishonchli suhbat**.\n- Notanish odam bilan yozishmaslik, rasm yubormaslik va uchrashmaslikni tushuntiring.\n- Biror narsa qo'rqitsa, darhol kattalarga aytishini kelishib oling.\n- Telefonda **ota-ona nazorati** (Google Family Link, Screen Time) ni yoqing.\n- O'yin ichida pul to'lashni cheklang.",
+t:"Bolani jazolash o'rniga, u muammosini aytganda maqtang — keyingi safar ham aytadi."},
+{n:"Viruslar va ilovalar",i:"bug",q:"Telefonimni viruslardan qanday himoya qilaman?",k:["virus","zararli","ilova","apk","antivirus","yuklab"],
+a:"Zararli dasturlar ko'pincha **notanish fayl va ilovalar** orqali keladi.\n- Ilovalarni faqat **Google Play** yoki **App Store** dan o'rnating.\n- Telegram orqali kelgan **.apk** fayllarni ochmang (\"to'y taklifnomasi\", \"rasm\" deb yuborishadi).\n- Telefon va ilovalarni vaqtida yangilang.\n- Ilova keraksiz ruxsat so'rasa (SMS, kontaktlar), rad eting.",
+t:"Telefon g'alati ishlay boshlasa, notanish ilovalarni o'chiring va antivirus bilan tekshiring."},
+{n:"Akkaunt buzilsa",i:"alarm",q:"Akkauntim buzilsa nima qilishim kerak?",k:["buzil","o'g'irla","ogirla","xak","hack","kira olmay","kirib olish"],
+a:"Xotirjam bo'ling, tez harakat qilsangiz ko'p narsani tiklash mumkin.\n1. Iloji bo'lsa, darhol **parolni almashtiring** va boshqa qurilmalardan chiqib keting (\"barcha seanslarni tugatish\").\n2. **Ikki bosqichli himoya**ni yoqing.\n3. Kira olmasangiz, ilovaning rasmiy \"akkauntni tiklash\" bo'limiga murojaat qiling.\n4. Do'stlaringizni ogohlantiring: sizning nomingizdan pul so'rashlari mumkin.\n5. Shu parol boshqa saytlarda ham bo'lsa, ularni ham almashtiring.",
+t:"Karta bog'langan bo'lsa, bankka qo'ng'iroq qilib kartani vaqtincha bloklang."}];
+
+const RULES=[["Kodni aytmang","SMS kod va parolni hech kim so'ramasligi kerak, hatto bank ham."],["Bosishdan oldin o'ylang","Notanish havola va fayllarni ochmang."],["Har joyga alohida parol","Bitta parol buzilsa, qolganlari omon qoladi."],["Ikkinchi qulfni yoqing","Ikki bosqichli himoya akkauntni asraydi."],["Yangilab turing","Telefon va ilovalar yangilanishi teshiklarni yopadi."]];
+
+/* Sun'iy intellektga ko'rsatma (saytda aynan shu matn api/chat.js ichida ishlaydi) */
+const SYS=`Sen "Kiberqalqon"san — internet xavfsizligi bo'yicha samimiy va bilimdon maslahatchi. Oddiy foydalanuvchilarga (o'quvchilar, ota-onalar, keksalar) internetda o'zini qanday himoya qilishni tushuntirasan.
+- Faqat o'zbek tilida (lotin yozuvida), iliq va tushunarli yoz. Murakkab atamalarni oddiy so'z bilan izohla.
+- Amaliy maslahat ber: qadam-baqadam ro'yxat, muhim so'zlarni **qalin** qil. Javob 60–160 so'z.
+- Muammo bo'lsa (akkaunt buzildi, pul yechildi), avval xotirjam qil, keyin nima qilishni tartib bilan ayt. Pul bilan bog'liq holatda bankka zudlik bilan qo'ng'iroq qilish va kerak bo'lsa 102 ga murojaat qilishni maslahat ber.
+- Foydalanuvchi parol, karta raqami yoki SMS kod yozsa, uni takrorlama va bunday ma'lumotni hech kimga yozmaslikni eslat.
+- Buzish, boshqa odam akkauntiga kirish yoki zararli dastur yaratish bo'yicha yo'l-yo'riq berma.
+- Mavzudan uzoq savollarda muloyimlik bilan internet xavfsizligiga qaytar. Faktlarni, telefon raqamlarini to'qib chiqarma.
+- Ko'pincha javobni qisqa savol bilan tugat.
+Javob oxirida alohida qator yoz:
+TAKLIF: <2–3 ta qisqa savol yoki javob, " | " bilan ajratilgan>`;
+
+/* ============ 2. Yordamchilar ============ */
+const $=id=>document.getElementById(id);
+const log=$("log"),quick=$("quick"),q=$("q"),sb=$("sb");
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm=s=>s.toLowerCase().replace(/[ʻʼ’‘`]/g,"'").replace(/\s+/g," ").trim();
+function md(s){const L=esc(s).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").split(/\n+/);let h="",ls=null;
+  for(const l of L){const u=l.match(/^\s*[-•*]\s+(.*)/),o=l.match(/^\s*\d+[.)]\s+(.*)/),m=u||o,tag=u?"ul":"ol";
+    if(m){if(ls!==tag){if(ls)h+=`</${ls}>`;h+=`<${tag}>`;ls=tag}h+=`<li>${m[1]}</li>`}
+    else{if(ls){h+=`</${ls}>`;ls=null}if(l.trim())h+=`<p>${l}</p>`}}
+  return h+(ls?`</${ls}>`:"")}
+function bubble(cls,html){const d=document.createElement("div");d.className="m "+cls;d.innerHTML=html;log.appendChild(d);log.scrollTop=log.scrollHeight;return d}
+function user(t){bubble("u","").textContent=t}
+
+/* ============ 3. Sahifa qismlari ============ */
+$("topics").innerHTML=T.map((o,i)=>`<button class="tp" type="button" data-i="${i}"><svg viewBox="0 0 32 32" aria-hidden="true">${ICON[o.i]}</svg>${esc(o.n)}</button>`).join("");
+$("topics").addEventListener("click",e=>{const b=e.target.closest(".tp");if(b)ask(T[+b.dataset.i].q)});
+$("rules").innerHTML=RULES.map(([a,b])=>`<li><b>${a}</b><span>${b}</span></li>`).join("");
+for(const [t,p] of [["t1","p1"],["t2","p2"]])$(t).onclick=()=>{for(const [x,y] of [["t1","p1"],["t2","p2"]]){$(x).setAttribute("aria-selected",x===t);$(y).hidden=y!==p}};
+
+/* ---- Parol kuchi (faqat brauzerda hisoblanadi) ---- */
+const WEAK=["123456","password","qwerty","parol","111111","123123","abc123","iloveyou","admin","000000","uzbekistan","toshkent"];
+$("pw").addEventListener("input",()=>{const p=$("pw").value,bar=$("bar"),out=$("pwr");
+  if(!p){bar.style.width=0;out.innerHTML='<span class="small">Parol yozilgach, uning kuchi shu yerda ko\'rinadi.</span>';return}
+  let pool=0;const has=[/[a-z]/,/[A-Z]/,/\d/,/[^A-Za-z0-9]/].map(r=>r.test(p));[26,26,10,32].forEach((n,i)=>has[i]&&(pool+=n));
+  let bits=p.length*Math.log2(pool||1);const low=p.toLowerCase();
+  const common=WEAK.some(w=>low.includes(w)),rep=/(.)\1{2,}/.test(p),seq=/(012|123|234|345|456|567|678|789|abc|bcd|qwe|asd)/i.test(p),date=/(19|20)\d{2}/.test(p);
+  if(common)bits*=.35;if(rep||seq)bits*=.75;if(date)bits*=.85;
+  const lv=bits<35?0:bits<55?1:bits<75?2:3;const C=["#ff5d7a","#ffc857","#38e1ff","#3ef0a6"],N=["Juda zaif","O'rtacha","Yaxshi","Juda kuchli"];
+  const secs=2**bits/1e10;const time=secs<1?"bir soniyadan kam":secs<3600?"bir necha daqiqa":secs<86400*30?"bir necha kun":secs<3.15e7*100?"bir necha yil":"yuz yillardan ko'p";
+  bar.style.width=(25+lv*25)+"%";bar.style.background=C[lv];
+  const tips=[];if(p.length<12)tips.push("Uzunligini kamida 12 belgiga yetkazing");if(!has[1])tips.push("Katta harf qo'shing");if(!has[2])tips.push("Raqam qo'shing");if(!has[3])tips.push("Belgi qo'shing (! ? # %)");
+  if(common)tips.push("Mashhur so'z yoki raqamlar ketma-ketligi bor — buzish oson");if(rep||seq)tips.push("Takroriy yoki ketma-ket belgilardan qoching");if(date)tips.push("Yil yoki sana ishlatmang");
+  out.innerHTML=`<span class="v" style="color:${C[lv]}">${N[lv]}</span> · taxminiy buzish vaqti: ${time}${tips.length?"<ul>"+tips.map(t=>`<li>${t}</li>`).join("")+"</ul>":'<p class="small">Zo\'r! Endi uni boshqa hech qayerda takrorlamang.</p>'}`});
+
+/* ---- Havola / SMS tekshiruvi ---- */
+const BRANDS=["telegram","instagram","google","facebook","payme","click","uzum","paynet","humo","uzcard","olx","apelsin","kapitalbank","agrobank","xazna"];
+function checkLink(raw){const s=raw.trim(),low=s.toLowerCase(),flags=[];if(!s)return null;
+  const urls=low.match(/(https?:\/\/[^\s]+|(?:[a-z0-9-]+\.)+[a-z]{2,}(?:\/[^\s]*)?)/g)||[];
+  for(const u of urls){let host=u.replace(/^https?:\/\//,"").split(/[\/?#]/)[0];
+    if(u.startsWith("http://"))flags.push("Havola himoyalanmagan (https emas)");
+    if(/^\d+\.\d+\.\d+\.\d+/.test(host))flags.push("Sayt nomi o'rniga IP-raqam ishlatilgan");
+    if(u.includes("@"))flags.push("Havolada @ belgisi bor — asl manzil yashirilgan bo'lishi mumkin");
+    if(host.includes("xn--"))flags.push("Boshqa alifbo harflari bilan niqoblangan manzil (xn--)");
+    if((host.match(/-/g)||[]).length>=2)flags.push("Manzilda tire ko'p — soxta saytlarga xos");
+    if(/\.(xyz|top|click|icu|buzz|monster|rest|cfd|sbs|live|online|site)$/.test(host))flags.push("Firibgarlar ko'p ishlatadigan domen: ."+host.split(".").pop());
+    if(/^(bit\.ly|tinyurl\.com|cutt\.ly|t\.ly|is\.gd|clck\.ru|goo\.su)$/.test(host))flags.push("Qisqartirilgan havola — asl manzil ko'rinmaydi");
+    const flat=host.replace(/0/g,"o").replace(/1/g,"l").replace(/3/g,"e");
+    for(const b of BRANDS)if(flat.includes(b)&&!new RegExp(`(^|\\.)${b}\\.(com|uz|org|me|ru)$`).test(host))flags.push(`"${b}" nomiga o'xshatilgan, lekin rasmiy manzil emas`)}
+  if(/(yutuq|yutdingiz|sovg'a|bonus|bepul|tekin|prize|aksiya)/.test(low))flags.push("\"Yutuq\" yoki \"sovg'a\" va'da qilinmoqda");
+  if(/(kod|parol|karta raqam|cvv|pin)/.test(low))flags.push("Kod, parol yoki karta ma'lumoti so'ralmoqda");
+  if(/(blok|bloklan|shoshiling|zudlik|darhol|24 soat|oxirgi imkon)/.test(low))flags.push("Shoshiltirish yoki qo'rqitish bor");
+  if(/(\.apk|yuklab ol|o'rnating)/.test(low))flags.push("Fayl yoki ilova o'rnatish so'ralmoqda");
+  return [...new Set(flags)]}
+$("lk").addEventListener("input",()=>{const f=checkLink($("lk").value),o=$("lkr");
+  if(!f){o.innerHTML="";return}
+  o.innerHTML=f.length?`<p class="v" style="color:${f.length>1?"var(--red)":"var(--amb)"};margin:10px 0 0">${f.length>1?"Xavfli belgilar topildi":"Ehtiyot bo'ling"}</p><ul>${f.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`
+  :`<p class="v" style="color:var(--mint);margin:10px 0 0">Aniq xavf belgisi topilmadi</p><p class="small">Bu kafolat emas: manba ishonchli ekanini baribir tekshiring.</p>`});
+$("lkb").onclick=()=>{const v=$("lk").value.trim();if(v)ask("Shu havola yoki xabar xavfsizmi? Tahlil qilib bering:\n"+v.slice(0,400))};
+
+/* ============ 4. Sun'iy intellekt (Gemini) ============ */
+let mode="offline",sample=null,busy=false;const hist=[];
+function setMode(){$("st").textContent=mode==="offline"?"Oflayn rejim":"Sun'iy intellekt ulangan";$("dot").className="dot"+(mode==="offline"?" off":"");
+  $("mode").textContent=mode==="offline"?"Sun'iy intellekt ulanmagan: javoblar ichki bilimlar bazasidan olinadi.":mode==="site"?"Javoblarni Google Gemini yozadi. Parol va karta ma'lumotlarini bu yerga yozmang.":"Ko'rib chiqish rejimi: javoblarni Claude yozadi. Saytda Gemini ishlaydi."}
+async function detect(){
+  try{const r=await fetch("api/chat");if(r.ok&&(await r.json()).ok){mode="site";return setMode()}}catch(e){}
+  try{if(window.claude?.use){sample=await window.claude.use("sample");if(sample){mode="preview";return setMode()}}}catch(e){}
+  mode="offline";setMode()}
+async function aiAnswer(onText){const msgs=hist.slice(-10);
+  if(mode==="preview"){const input=msgs.map((m,i)=>i===0?{role:"user",content:SYS+"\n\nSavol: "+m.content}:m);
+    return (await sample(input,{cache:false,onText:({text})=>onText(text)})).text}
+  const r=await fetch("api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:msgs})});
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(j.error||"xato"),{code:r.status===429?"rate_limited":"err"});return j.text}
+function split(t){const keep=[],sug=[];
+  for(const l of t.split("\n")){const m=l.match(/^[\s*]*TAKLIF\**\s*:?\**\s*(.*)$/i);if(!m){keep.push(l);continue}
+    sug.push(...m[1].split("|").map(x=>x.trim()).filter(Boolean))}
+  return {body:keep.join("\n").replace(/\n\s*(T|TA|TAK|TAKL|TAKLI)\s*$/,""),sug:sug.slice(0,3)}}
+
+/* ============ 5. Oflayn javoblar ============ */
+function offline(raw){const t=norm(raw);
+  if(/^(salom|assalom|hello|hi\b)/.test(t))return "<p>Assalomu alaykum! Internet xavfsizligi bo'yicha qanday savolingiz bor?</p>";
+  if(/(rahmat|raxmat)/.test(t))return "<p>Arzimaydi! Ehtiyot bo'ling va yana savol bo'lsa, bemalol yozing.</p>";
+  const hit=T.map(o=>({o,s:o.k.reduce((a,k)=>a+(t.includes(k)?k.length:0),0)})).sort((a,b)=>b.s-a.s)[0];
+  if(hit.s)return `<h3>${esc(hit.o.n)}</h3>${md(hit.o.a)}<div class="tip"><b>Eslab qoling:</b> ${esc(hit.o.t)}</div>`;
+  return "<p>Kechirasiz, oflayn rejimda bu savolga javob bera olmayman. O'ngdagi mavzulardan birini tanlang yoki \"parol\", \"SMS\", \"Wi-Fi\" kabi so'z bilan so'rang.</p>"}
+
+/* ============ 6. Viktorina ============ */
+const QZ=[["Bank xodimi qo'ng'iroq qilib SMS kodni so'radi. Nima qilasiz?",["Aytaman, u bank xodimi-ku","Aytmayman va qo'ng'iroqni uzaman","Faqat yarmini aytaman"],1],
+["Qaysi parol eng kuchli?",["Shahnoza2005","12345678","Olma!Daryo7Kitob#Quyosh"],2],
+["Kafedagi ochiq Wi-Fi'da nima qilish xavfli?",["Yangiliklar o'qish","Bank ilovasiga kirish","Ob-havoni ko'rish"],1],
+["\"te1egram-bonus.xyz\" havolasi qanday?",["Rasmiy Telegram sayti","Soxta, fishing sayti","Oddiy yangiliklar sayti"],1],
+["Telegram'da \"to'y taklifnomasi.apk\" fayli keldi. Nima qilasiz?",["Ochib ko'raman","Ochmayman va o'chiraman","Do'stlarimga ham yuboraman"],1],
+["Ikki bosqichli himoya nima beradi?",["Internetni tezlashtiradi","Parol bilinsa ham akkauntni himoya qiladi","Telefon zaryadini tejaydi"],1]];
+let qz=null;
+function askQ(){const [t,a]=QZ[qz.i];bubble("b",`<p><b>Savol ${qz.i+1}/${QZ.length}:</b> ${esc(t)}</p>`);
+  chips(a.map((x,j)=>[x,()=>ansQ(j,x)]).concat([["To'xtatish",()=>{qz=null;bubble("b","<p>Viktorina to'xtatildi.</p>");chips(DEF)}]]))}
+function ansQ(j,x){if(!qz)return;user(x);const [,a,r]=QZ[qz.i];
+  if(j===r){qz.s++;bubble("b","<p><b>To'g'ri!</b> Siz himoyalangansiz.</p>")}else bubble("b",`<p>Afsus. To'g'ri javob: <b>${esc(a[r])}</b>.</p>`);
+  if(++qz.i<QZ.length){chips([]);return setTimeout(askQ,450)}
+  bubble("b",`<p>Viktorina tugadi! Natijangiz: <b>${qz.s} / ${QZ.length}</b>. ${qz.s>=6?"Siz haqiqiy kiberqalqonsiz!":qz.s>=4?"Yaxshi natija, yana bir oz e'tibor!":"Qoidalarni qayta ko'rib chiqing va yana urinib ko'ring."}</p>`);qz=null;chips(DEF)}
+
+/* ============ 7. Suhbat ============ */
+async function ask(text){text=text.trim();if(!text||busy)return;if(qz){qz=null;chips(DEF)}
+  user(text);busy=true;sb.disabled=true;
+  const el=bubble("b",'<p class="thinking">Javob tayyorlanmoqda…</p>');
+  if(mode!=="offline"){hist.push({role:"user",content:text});
+    try{const full=await aiAnswer(t=>{const h=md(split(t).body);if(h)el.innerHTML=h;log.scrollTop=log.scrollHeight});
+      const {body,sug}=split(full||"");el.innerHTML=md(body)||"<p>Javob bo'sh keldi, savolni boshqacha yozib ko'ring.</p>";hist.push({role:"assistant",content:full||""});
+      if(sug.length)chips(sug.map(x=>[x]).concat([["Boshqa mavzu",()=>chips(DEF)]]))}
+    catch(e){hist.pop();el.innerHTML=(e&&e.code==="rate_limited"?"<p><i>Hozir so'rovlar juda ko'p, bir daqiqadan so'ng qayta urinib ko'ring. Hozircha ichki bazadan javob beraman:</i></p>":"<p><i>Sun'iy intellekt hozir javob bermadi, ichki bazadan javob beraman:</i></p>")+offline(text)}}
+  else el.innerHTML=offline(text);
+  busy=false;sb.disabled=false;log.scrollTop=log.scrollHeight}
+const DEF=[["Akkauntim buzildi, nima qilay?"],["SMS kodni so'rashyapti"],["Kuchli parol qanday bo'ladi?"],["Telegram'ni qanday himoyalayman?"],["Bolam uchun maslahat"],["Viktorina",()=>{if(busy)return;user("Viktorina");qz={i:0,s:0};askQ()}]];
+function chips(arr){quick.innerHTML="";arr.forEach(([l,fn])=>{const b=document.createElement("button");b.className="chip";b.type="button";b.textContent=l;b.onclick=fn||(()=>ask(l));quick.appendChild(b)})}
+$("f").addEventListener("submit",e=>{e.preventDefault();const v=q.value;q.value="";ask(v)});
+bubble("b","<p>Assalomu alaykum! Men <b>Kiberqalqon</b>man — internetda xavfsiz yurishingiz uchun maslahatchingiz.</p><p>Parol, firibgar SMS, soxta sayt, Telegram yoki Instagram akkaunti, bolalar xavfsizligi — istalgan savolni bering. Bilimingizni sinamoqchi bo'lsangiz, <b>Viktorina</b>ni bosing.</p><p><i>Eslatma: bu yerga haqiqiy parol yoki karta raqamini yozmang.</i></p>");
+chips(DEF);detect();
+}
+</script>
+</body>
+</html>
