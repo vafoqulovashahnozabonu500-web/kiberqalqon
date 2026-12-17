@@ -34,29 +34,34 @@ module.exports = async (req, res) => {
     return res.status(400).json({ error: "Savol topilmadi" });
 
   let last = "";
+  // Har bir model 2 martagacha sinaladi (Gemini ba'zan vaqtincha "band" deydi), keyin keyingi modelga o'tiladi.
   for (const model of MODELS) {
-    try {
-      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: SYS }] },
-          contents,
-          generationConfig: { temperature: 0.7, maxOutputTokens: 1200 }
-        })
-      });
-      const j = await r.json().catch(() => ({}));
-      if (r.ok) {
-        const text = (j.candidates?.[0]?.content?.parts || []).map(p => p.text || "").join("").trim();
-        if (text) return res.status(200).json({ text, model });
-        last = "Bo'sh javob";
-        continue;
-      }
-      last = j.error?.message || `HTTP ${r.status}`;
-      if (r.status === 429) return res.status(429).json({ error: "Limitga yetildi, birozdan so'ng urinib ko'ring" });
-      if (r.status === 400 && /api key/i.test(last)) break; // kalit noto'g'ri
-    } catch (e) { last = String(e); }
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: SYS }] },
+            contents,
+            generationConfig: { temperature: 0.7, maxOutputTokens: 1200 }
+          })
+        });
+        const j = await r.json().catch(() => ({}));
+        if (r.ok) {
+          const text = (j.candidates?.[0]?.content?.parts || []).map(p => p.text || "").join("").trim();
+          if (text) return res.status(200).json({ text, model });
+          last = `${model}: bo'sh javob (${j.candidates?.[0]?.finishReason || j.promptFeedback?.blockReason || "?"})`;
+          continue;
+        }
+        last = `${model}: ${j.error?.message || "HTTP " + r.status}`;
+        if (r.status === 400 && /api key/i.test(last)) return res.status(500).json({ error: "API kalit noto'g'ri", detail: last });
+        if (r.status === 404 || r.status === 429) break; // bu model yo'q yoki limiti tugagan: keyingi modelga
+        await new Promise(ok => setTimeout(ok, 700)); // biroz kutib qayta urinish
+      } catch (e) { last = `${model}: ${e}`; }
+    }
   }
   console.error("Gemini xatosi:", last);
-  return res.status(502).json({ error: "Sun'iy intellekt javob bermadi" });
+  const busy = /429|quota|limit|overload|unavailable|503/i.test(last);
+  return res.status(busy ? 429 : 502).json({ error: busy ? "Limitga yetildi, birozdan so'ng urinib ko'ring" : "Sun'iy intellekt javob bermadi", detail: last });
 };
